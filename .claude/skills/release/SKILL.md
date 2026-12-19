@@ -24,7 +24,9 @@ base=$(gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases --
     --jq '.[] | select(.isLatest) | .tagName') && [ -n "$base" ] || { echo "no published release found"; exit 1; }
 candidate=$(git rev-parse origin/main) || exit 1
 echo "base $base, candidate $candidate"
-for sha in $(git rev-list --reverse "$base..$candidate"); do
+shas=$(git rev-list --reverse "$base..$candidate") || { echo "cannot list the commits"; exit 1; }
+[ -n "$shas" ] || { echo "nothing since $base"; exit 0; }
+for sha in $(printf '%s\n' "$shas"); do
     line=$(gh pr list --repo "$repo" --state merged --base main --search "$sha" \
         --json number,title,mergeCommit,closingIssuesReferences \
         --jq ".[] | select(.mergeCommit.oid == \"$sha\") | \"\(.number)\t\(.title)\tfixes \([.closingIssuesReferences[].number])\"") ||
@@ -99,7 +101,7 @@ check=$(mktemp -d /private/tmp/unagi-reader-release-check.XXXXXX) || exit 1
 git worktree add --detach "$check/tree" "$candidate" || { echo "cannot make the worktree"; exit 1; }
 (cd "$check/tree" && python3 scripts/check_docs.py --online)
 rc=$?                                           # not `status`: it is read-only in zsh
-git worktree remove "$check/tree"
+git worktree remove "$check/tree" || { echo "cannot remove $check/tree (documents check exit $rc)"; exit 1; }
 [ "$rc" -eq 0 ] || { echo "documents check failed"; exit 1; }
 # 4. The tag exists nowhere. If it exists, do not reuse, move or delete it.
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then echo "$tag exists locally"; exit 1; fi
@@ -167,8 +169,12 @@ If the block fails, tell the owner; do not delete the tag.
 Write the notes from the milestone as it is now, so the owner's changes count:
 
 ```sh
-gh issue list --repo "$repo" --milestone "$version" --state all --json number,title
-gh release view "$tag" --repo "$repo" --json body --jq .body
+repo=ojiman/unagi-reader; version=1.0.1; tag=v$version
+issues=$(gh issue list --repo "$repo" --milestone "$version" --state all --json number,title \
+    --jq '.[] | "#\(.number) \(.title)"') || { echo "cannot read milestone $version"; exit 1; }
+[ -n "$issues" ] || { echo "milestone $version has no issues"; exit 1; }
+body=$(gh release view "$tag" --repo "$repo" --json body --jq .body) || { echo "cannot read the draft $tag"; exit 1; }
+printf '%s\n\n---\n%s\n' "$issues" "$body"
 ```
 
 Replace the first line, "**Before publishing:** …", with:
