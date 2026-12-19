@@ -46,10 +46,14 @@ version=1.0.1   # the proposed version
 ms=$(gh api "repos/$repo/milestones?state=all&per_page=100" --jq ".[] | select(.title == \"$version\") | .number")
 ```
 
-- **No milestone yet:** create it and add the issues the app PRs closed.
+- **No milestone yet:** create it, and add each issue the app PRs closed that is in no milestone. An issue already in another milestone was put there by the owner: leave it and report it.
   ```sh
   ms=$(gh api "repos/$repo/milestones" -f title="$version" --jq .number)
-  gh issue edit <n> <n> --repo "$repo" --milestone "$version"
+  for n in <n> <n>; do
+      current=$(gh issue view "$n" --repo "$repo" --json milestone --jq '.milestone.title // ""') || { echo "cannot read #$n"; break; }
+      if [ -z "$current" ]; then gh issue edit "$n" --repo "$repo" --milestone "$version"
+      else echo "#$n is in milestone $current: left for the owner"; fi
+  done
   ```
 - **It exists:** the owner may have changed it. Add nothing and remove nothing. Report the issues from step 1 that are not in it, and let the owner decide.
 
@@ -73,29 +77,44 @@ All of these must hold:
    ```sh
    gh api "repos/$repo/milestones/$ms" --jq '"\(.title) \(.state) open=\(.open_issues)"'   # <version> open open=0
    ```
-2. **`ci.yml` passed on the candidate itself.**
+2. **The latest `ci.yml` run on `main` is for the candidate, is completed, and passed.** An earlier success for the same commit does not count when a later run failed.
    ```sh
-   gh run list --repo "$repo" --workflow ci.yml --branch main --commit "$candidate" --json databaseId,event,status,conclusion
+   gh run list --repo "$repo" --workflow ci.yml --branch main --limit 1 --json headSha,status,conclusion \
+       --jq '"\(.[0].headSha) \(.[0].status) \(.[0].conclusion)"'          # <candidate> completed success
    ```
-   A push that changed only Markdown or `docs/` starts no run on `main`. Then start one and watch it:
+   A push that changed only Markdown or `docs/` starts no run on `main`, so the latest run can be for an older commit. Then start one on `main`, wait until it appears, watch it, and run the check above again:
    ```sh
    gh workflow run ci.yml --repo "$repo" --ref main
-   sleep 10
-   run=$(gh run list --repo "$repo" --workflow ci.yml --event workflow_dispatch --commit "$candidate" --limit 1 --json databaseId --jq '.[0].databaseId')
-   gh run watch "$run" --repo "$repo" --exit-status
+   run=
+   for i in $(seq 30); do
+       run=$(gh run list --repo "$repo" --workflow ci.yml --branch main --event workflow_dispatch --commit "$candidate" \
+           --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+       [ -n "$run" ] && break
+       sleep 10
+   done
+   if [ -n "$run" ]; then gh run watch "$run" --repo "$repo" --exit-status; else echo "no run for $candidate on main"; fi
    ```
    If `main` moved before the run started, its commit is not the candidate: go back to the start of this step.
 3. **The documents check passes at the candidate**, in a temporary worktree:
    ```sh
    check=$(mktemp -d /private/tmp/unagi-reader-release-check.XXXXXX)
-   git worktree add --detach "$check/tree" "$candidate"
-   (cd "$check/tree" && python3 scripts/check_docs.py --online)
+   git worktree add --detach "$check/tree" "$candidate" &&
+       (cd "$check/tree" && python3 scripts/check_docs.py --online)
+   rc=$?
    git worktree remove "$check/tree"
+   [ "$rc" -eq 0 ] && echo "documents check passed"
    ```
 4. **The tag exists nowhere.** If it exists locally or on GitHub, stop and tell the owner. Do not reuse it, move it or delete it.
    ```sh
-   git rev-parse -q --verify "refs/tags/$tag"                 # prints nothing
-   git ls-remote --tags origin "refs/tags/$tag"               # prints nothing
+   if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then echo "$tag exists locally"
+   else
+       git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null
+       case $? in
+           2) echo "$tag exists nowhere" ;;      # the only answer that lets the tag go ahead
+           0) echo "$tag exists on GitHub" ;;
+           *) echo "cannot reach GitHub" ;;
+       esac
+   fi
    ```
 
 ## 5. The tag
@@ -113,9 +132,14 @@ git tag -a "$tag" "$candidate" -m "Unagi Reader $version" &&
 `release.yml` builds the DMG, its SHA-256 and the attestation, and creates a draft release. Watch that run, for this tag and commit:
 
 ```sh
-sleep 10
-run=$(gh run list --repo "$repo" --workflow release.yml --event push --commit "$candidate" --json databaseId,headBranch --jq ".[] | select(.headBranch == \"$tag\") | .databaseId" | head -1)
-gh run watch "$run" --repo "$repo" --exit-status
+run=
+for i in $(seq 30); do
+    run=$(gh run list --repo "$repo" --workflow release.yml --event push --commit "$candidate" \
+        --json databaseId,headBranch --jq ".[] | select(.headBranch == \"$tag\") | .databaseId" | head -1)
+    [ -n "$run" ] && break
+    sleep 10
+done
+if [ -n "$run" ]; then gh run watch "$run" --repo "$repo" --exit-status; else echo "no release run for $tag"; fi
 gh release view "$tag" --repo "$repo" --json isDraft,assets --jq '"\(.isDraft) \([.assets[].name] | sort)"'
 # true ["UnagiReader-<version>.dmg","UnagiReader-<version>.dmg.sha256"]
 ```
@@ -153,6 +177,7 @@ Tell the owner, in Japanese:
 When the owner says it is published, check it and close the milestone:
 
 ```sh
-gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft     # false
-gh api -X PATCH "repos/$repo/milestones/$ms" -f state=closed
+draft=$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)
+if [ "$draft" = false ]; then gh api -X PATCH "repos/$repo/milestones/$ms" -f state=closed
+else echo "$tag is not published (isDraft=$draft)"; fi
 ```

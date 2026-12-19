@@ -12,11 +12,11 @@ Two steps cannot move. Publishing is the one step that cannot be undone: a publi
 
 ## Decision
 
-1. **The milestone.** When the owner asks to prepare a release, an agent creates the milestone, adds issues to it and proposes the version by decision 0071's rules. A question about what the next release holds gets an answer only, with no change on GitHub. The owner can add, move or remove any issue, and the owner's choice wins: an agent does not undo it.
+1. **The milestone.** When the owner asks to prepare a release, an agent creates the milestone, adds issues to it and proposes the version by decision 0071's rules. A question about what the next release holds gets an answer only, with no change on GitHub. The owner can add, move or remove any issue, and the owner's choice wins: an agent does not undo it, and does not move an issue out of another milestone.
 2. **The tag.** An agent pushes the tag `vX.Y.Z` on `main` only when all of these hold:
    - the owner named that version in the chat;
    - the milestone exists and has no open issue;
-   - a `ci.yml` run on `main` passed for the exact commit the tag names;
+   - the latest `ci.yml` run on `main` is for the exact commit the tag names, and it passed;
    - no tag of that name exists yet, locally or on GitHub.
    An agent never moves or deletes a tag.
 3. **The notes.** An agent writes what changed into the draft release that `release.yml` creates.
