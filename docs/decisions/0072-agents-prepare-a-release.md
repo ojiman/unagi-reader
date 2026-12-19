@@ -12,17 +12,18 @@ Two steps cannot move. Publishing is the one step that cannot be undone: a publi
 
 ## Decision
 
-1. **The milestone.** An agent creates the milestone, adds issues to it and proposes the version by decision 0071's rules. The owner can add, move or remove any issue, and the owner's choice wins.
+1. **The milestone.** When the owner asks to prepare a release, an agent creates the milestone, adds issues to it and proposes the version by decision 0071's rules. A question about what the next release holds gets an answer only, with no change on GitHub. The owner can add, move or remove any issue, and the owner's choice wins: an agent does not undo it.
 2. **The tag.** An agent pushes the tag `vX.Y.Z` on `main` only when all of these hold:
    - the owner named that version in the chat;
-   - the milestone has no open issue;
-   - the latest `ci.yml` run on `main` passed, for the commit the tag names.
-   An agent never moves or deletes a tag that was pushed.
+   - the milestone exists and has no open issue;
+   - a `ci.yml` run on `main` passed for the exact commit the tag names;
+   - no tag of that name exists yet, locally or on GitHub.
+   An agent never moves or deletes a tag.
 3. **The notes.** An agent writes what changed into the draft release that `release.yml` creates.
 4. **The owner** installs the draft DMG on macOS 27 over the current version, checks that the library is kept, and publishes. No agent publishes, and no workflow publishes.
 5. The steps are in the project skill [`release`](../../.claude/skills/release/SKILL.md). Any agent follows them, Codex included.
 
-This replaces the part of decision 0071 that made the milestone the owner's alone. The rest of 0071 stands.
+This replaces the part of decision 0071 that made the milestone the owner's alone, and the part of decision 0068 that had the owner push the tag. The rest of both stands.
 
 ## Does not include
 
