@@ -1,6 +1,6 @@
 # 0071 Semantic versions, and a milestone per release
 
-- Status: valid (approved when its PR is merged)
+- Status: valid; who creates the milestone and adds issues to it is replaced by [0072](0072-agents-prepare-a-release.md)
 - Date: 2026-10-25
 - Decider: the owner, in the chat: after 1.0.0, bug fixes ship as 1.0.1 and small features as 1.1.0.
 
