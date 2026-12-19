@@ -61,10 +61,11 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0065](0065-ci-and-local-verification.md) | CI guards main; product behavior is verified locally | valid |
 | [0066](0066-the-feed-html-as-the-feed-gives-it.md) | The article shows the feed's HTML as the feed gives it, in native text | valid (built) |
 | [0067](0067-an-article-belongs-to-one-subscription.md) | An article belongs to one subscription | valid (built) |
-| [0068](0068-an-ad-hoc-signed-dmg-on-github-releases.md) | Product 1.0 is an ad hoc signed DMG on GitHub Releases, built by CI from a tag | valid (workflow built) |
+| [0068](0068-an-ad-hoc-signed-dmg-on-github-releases.md) | Product 1.0 is an ad hoc signed DMG on GitHub Releases, built by CI from a tag | valid (workflow built); who pushes the tag is replaced by 0072 |
 | [0069](0069-vision-wording-for-1-0.md) | The vision's wording for 1.0 | valid |
 | [0070](0070-closing-the-note-has-no-reverse-motion.md) | Closing the note has no reverse motion | valid |
-| [0071](0071-semantic-versions-and-a-milestone-per-release.md) | Semantic versions, and a milestone per release | valid (approved when its PR is merged) |
+| [0071](0071-semantic-versions-and-a-milestone-per-release.md) | Semantic versions, and a milestone per release | valid; the milestone's owner is replaced by 0072 |
+| [0072](0072-agents-prepare-a-release.md) | Agents prepare a release; the owner checks and publishes | valid (approved when its PR is merged) |
 
 ## Removed from the working tree
 
