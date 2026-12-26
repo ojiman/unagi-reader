@@ -22,6 +22,9 @@ import Observation
     /// turn (#303): a batch of four with changed bodies held the main actor for 110–300 ms on a 10,000-article library; after each
     /// feed the window has a turn.
     nonisolated static let batchSize = 1
+    /// Besides launch and return to the app, the app refreshes this often (specification 3.0, #479). Requests are conditional, so an
+    /// unchanged feed costs a 304.
+    public nonisolated static let automaticInterval: Duration = .seconds(10 * 60)
     public func refresh(feedIDs: [UUID]? = nil, at: Date = .now) async {
         guard !refreshing else { return }
         refreshing = true; defer { refreshing = false }

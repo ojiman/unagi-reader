@@ -63,7 +63,7 @@ These words mean the same thing in this specification, the user guide, the decis
 
 | Term | Meaning | Code |
 |---|---|---|
-| refresh | Fetching the feeds again for new articles: by hand, at launch, on return, every 30 minutes | `FeedRefreshController` |
+| refresh | Fetching the feeds again for new articles: by hand, at launch, on return, every 10 minutes | `FeedRefreshController` |
 | add sheet | The sheet that adds a subscription from a URL | `SubscriptionSheet` |
 | check | Fetching and parsing the URL being typed to see if it can be added | `FeedChecker`, `FeedCheckRequest` |
 | feed discovery | Finding the feed a site's page announces | `FeedDiscovery` |
