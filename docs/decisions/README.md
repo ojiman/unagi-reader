@@ -21,7 +21,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0019](0019-v1-simplification-notes.md) | V1 simplification: notes replace themes | valid in part (points 2, 3, 5, 6, 8 replaced by 0049) |
 | [0023](0023-rename-to-unagi-reader.md) | Rename to Unagi Reader | valid |
 | [0024](0024-remove-the-old-name-from-code-and-scratch.md) | Remove the old name from code and scratch paths | valid |
-| [0025](0025-refresh-feel.md) | The feel of a refresh | valid |
+| [0025](0025-refresh-feel.md) | The feel of a refresh | valid; the automatic interval is now 10 minutes |
 | [0026](0026-article-list-row-spacing.md) | More room in the article list rows | valid |
 | [0027](0027-calmer-colours.md) | Calmer colours | valid |
 | [0028](0028-article-list-type-sizes.md) | Article list: the headline leads | valid |

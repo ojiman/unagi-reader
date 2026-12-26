@@ -57,7 +57,7 @@ Before any directory, store, cache or refresh initialization, `AppDataDirectory`
 
 ### 3.3 Retention
 
-- `purgeExpired(at:)` (`ContentRetention`) runs at launch, on return to the app and every 30 minutes. Expired or deleted bodies and images do not come back when a feed is received again. Changing the period checks both the old and the new limit.
+- `purgeExpired(at:)` (`ContentRetention`) runs at launch, on return to the app and with each automatic refresh (`FeedRefreshController.automaticInterval`, 10 minutes). Expired or deleted bodies and images do not come back when a feed is received again. Changing the period checks both the old and the new limit.
 - Content removal resolves articles through the ID index and fetches only snapshots whose article IDs were requested. The deletion preview, which every purge runs, fetches only the snapshots of expired or deleted articles (#250). A deletion marker does not skip cleanup of any leftover summary, image or snapshot.
 - `ContentSnapshot.bodyFormatData` (optional JSON) holds the link and quote layout; it is used only when it matches the saved text, else the plain text is shown. Deleting a body deletes its snapshot and format.
 

@@ -49,7 +49,7 @@ struct UnagiReaderApp: App {
             .task {
                 await refresh?.refresh()
                 while !Task.isCancelled {
-                    do { try await Task.sleep(for: .seconds(1800)) } catch { break }
+                    do { try await Task.sleep(for: FeedRefreshController.automaticInterval) } catch { break }
                     purgeContent()
                     await refresh?.refresh()
                 }
