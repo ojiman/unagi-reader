@@ -1,6 +1,6 @@
 # 0056 The article shows the feed's text only: no full-text fetch, no coverage line
 
-- Status: valid (approved by the PdM when the PR that adds this record is merged)
+- Status: valid; promise 2's wording is changed again by [0074](0074-a-site-with-no-feed-followed-through-its-page.md)
 - Date: 2026-10-14
 - Decider: the owner (PdM), after trying the app on articles of www.nytimes.com, in the chat of 2026-10-14. The new wording of the vision's promise 2 was proposed by the agent and confirmed by the owner the same day.
 - Replaces: [0033](0033-rss-first.md) points 3 and 4 (the button 「全文を取得」 and the quality check of extracted pages), and with point 4 below, point 6 (the one-time removal of extracted bodies). Changes the vision's promise 2.

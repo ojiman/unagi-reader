@@ -49,7 +49,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0053](0053-plain-http-feeds-are-not-supported.md) | Plain `http://` feeds are not supported; the sentence when the https form fails | valid |
 | [0054](0054-translation-on-the-mac-not-stored.md) | Translation runs on the Mac with the system's framework, and is not stored | valid |
 | [0055](0055-a-keyword-filter-for-the-list.md) | A keyword filter for the article list | valid (the magnifier's place: 0057) |
-| [0056](0056-the-feed-text-only.md) | The article shows the feed's text only: no full-text fetch, no coverage line | valid |
+| [0056](0056-the-feed-text-only.md) | The article shows the feed's text only: no full-text fetch, no coverage line | valid; promise 2's wording is changed again by 0074 |
 | [0057](0057-each-column-has-its-own-band.md) | Each column has its own band; no system toolbar | valid |
 | [0058](0058-unagi-reader-defines-its-own-requirements.md) | Unagi Reader defines its own requirements | valid |
 | [0059](0059-send-the-article-to-the-note.md) | Send the article to the note: an insertion the person asks for; no AI summary | valid |
@@ -67,6 +67,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0071](0071-semantic-versions-and-a-milestone-per-release.md) | Semantic versions, and a milestone per release | valid; the milestone's owner is replaced by 0072 |
 | [0072](0072-agents-prepare-a-release.md) | Agents prepare a release; the owner checks and publishes | valid (approved when its PR is merged) |
 | [0073](0073-an-ai-review-of-every-pull-request.md) | An AI review of every pull request, by risk, with a round limit | valid (approved when its PR is merged) |
+| [0074](0074-a-site-with-no-feed-followed-through-its-page.md) | A site with no feed may be followed through its page | valid (approved when its PR is merged) |
 
 ## Removed from the working tree
 
