@@ -90,7 +90,7 @@ import SwiftData
                 return a == b ? $0.offset < $1.offset : a > b
             }.map(\.element)
         }
-        feeds = try context.fetch(FetchDescriptor<Feed>(sortBy: [SortDescriptor(\.title)]))
+        feeds = try context.fetch(FetchDescriptor<Feed>()).sorted(by: Self.subscriptionOrder)
         memberships = try context.fetch(FetchDescriptor<FeedMembership>())
         // Ties on the timestamp break by a stable key, so equal times never reorder between launches.
         notes = try noteContext.fetch(FetchDescriptor<Note>()).sorted {
@@ -186,7 +186,7 @@ import SwiftData
         }
         for (feedID, ids) in feedUpdates { feedArticleIDs[feedID] = orderedIDs(feedArticleIDs[feedID] ?? [], updating: ids) }
         for (folder, ids) in folderUpdates { folderIndex[folder] = orderedIDs(folderIndex[folder] ?? [], updating: ids) }
-        if titlesChanged { feeds.sort(using: SortDescriptor(\.title)) }
+        if titlesChanged { feeds.sort(by: Self.subscriptionOrder) }
         if !index.changedArticles.isEmpty { contentRevision += 1 }
         index.clearChanges()
     }
@@ -280,10 +280,19 @@ import SwiftData
         } catch { rollback(); throw error }
     }
 
+    /// Subscriptions by name, then by ID between equal names: a reload and an edit in memory give the same order (#483).
+    static func subscriptionOrder(_ a: Feed, _ b: Feed) -> Bool {
+        switch SortDescriptor(\Feed.title).compare(a, b) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: a.id.uuidString < b.id.uuidString
+        }
+    }
+
     /// After a saved change of subscriptions' folders or titles (#483): the folder lists, their unread counts and the order of the
     /// subscriptions are rebuilt from memory. No article changed, so the other lists and indexes stay, and only folder lists are notified.
     func publishSubscriptionChange(titlesChanged: Bool) {
-        if titlesChanged { feeds.sort(using: SortDescriptor(\.title)) }
+        if titlesChanged { feeds.sort(by: Self.subscriptionOrder) }
         let folderOf = Dictionary(uniqueKeysWithValues: feeds.map { ($0.id, $0.folder) })
         var index: [String: [UUID]] = [:]
         for id in articleIDs {

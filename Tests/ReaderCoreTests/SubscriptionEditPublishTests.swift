@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftData
 import Testing
 @testable import ReaderCore
 
@@ -39,8 +40,9 @@ import Testing
         return ParsedFeed(title: title, sourceURL: parsed.sourceURL, entries: parsed.entries, skippedEntries: 0)
     }
 
-    private func library(_ test: TestLibrary) throws -> ReaderStore {
-        let store = try ReaderStore(url: test.url)
+    private func library(_ test: TestLibrary) throws -> ReaderStore { try populate(ReaderStore(url: test.url)) }
+
+    private func populate(_ store: ReaderStore) throws -> ReaderStore {
         for (path, title, folder) in [("a", "b synthetic", "技術"), ("b", "A synthetic", "技術"), ("c", "合成", "趣味"), ("d", "Zed", "")] {
             try store.importFeed(feed(path, title: title), folder: folder)
         }
@@ -89,6 +91,50 @@ import Testing
         let old = try #require(store.feeds.first { $0.title == "合成" })
         try store.unsubscribe(old)
         try expectPublishedWithoutReload(store) { try store.importFeed(feed("c"), folder: "趣味") }
+    }
+
+    @Test func subscriptionsWithTheSameNameKeepTheOrderOfAReload() throws {
+        let test = try TestLibrary(); defer { test.cleanup() }
+        let store = try ReaderStore(url: test.url)
+        let zulu = try store.importFeed(feed("z", title: "Zulu"))
+        try store.importFeed(feed("y", title: "Alpha"))
+        try expectPublishedWithoutReload(store) { try store.updateSubscription(zulu, title: "Alpha", folder: "") }
+        try expectPublishedWithoutReload(store) { try store.importFeed(feed("x", title: "Alpha")) }
+    }
+
+    /// A failed save leaves the saved library in memory, for every edit; a retried add then gives what a reload gives.
+    @Test func aFailedSaveOfAnEditLeavesTheSavedLibrary() throws {
+        let test = try TestLibrary(); defer { test.cleanup() }
+        let schema = ReaderStore.schema
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration("Reader", schema: schema, url: test.url, cloudKitDatabase: .none)])
+        var failSave = false
+        let store = try populate(ReaderStore(container: container, saveHook: { if failSave { throw CocoaError(.fileWriteUnknown) } }))
+        let saved = state(store), ids = store.feeds.map(\.id)
+        let zed = try #require(store.feeds.first { $0.title == "Zed" })
+        _ = store.visibleArticleIDs(feedID: nil, unreadOnly: false, keeping: nil)
+        store.refreshEntryIndex = EntryIndex(articles: store.articles, memberships: store.memberships)
+        failSave = true
+        let edits: [(String, () throws -> Void)] = [
+            ("renameFolder", { try store.renameFolder(from: "技術", to: "Tech") }),
+            ("moveFeed", { try store.moveFeed(id: ids[0], toFolder: "新しい") }),
+            ("moveFeeds", { _ = try store.moveFeeds(ids: ids, toFolder: "") }),
+            ("updateSubscription", { try store.updateSubscription(zed, title: "a first", folder: "趣味") }),
+            ("importFeed", { _ = try store.importFeed(self.feed("e", title: "New"), folder: "技術") }),
+            ("recordFetch", { try store.recordFetch(zed, etag: "\"x\"", lastModified: nil, at: .now) })
+        ]
+        for (name, edit) in edits {
+            #expect(throws: (any Error).self, "\(name)") { try edit() }
+            #expect(state(store) == saved, "\(name)")
+        }
+        #expect(store.feed(id: zed.id)?.etag == nil && store.feed(id: zed.id)?.title == "Zed")
+        failSave = false
+        let added = try store.importFeed(feed("e", title: "New"), folder: "技術")
+        #expect(!store.visibleArticleIDs(feedID: added.id, unreadOnly: false, keeping: nil).isEmpty)
+        #expect(store.articleIDs.count == Set(store.articleIDs).count)
+        let published = state(store)
+        try store.reload()
+        #expect(published == state(store))
+        #expect(try state(ReaderStore(url: test.url)) == published)
     }
 
     @Test func aFolderChangeNotifiesTheFolderListButNotTheOtherLists() throws {
