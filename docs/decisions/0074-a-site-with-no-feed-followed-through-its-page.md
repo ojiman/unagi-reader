@@ -12,7 +12,7 @@ Some sites the owner wants to follow have no feed: nothing announced on the page
 ## Decision
 
 1. Promise 2 now reads: "The source's text, as the source gives it. The app shows what the feed gives, and the original page is one key away. A site with no feed can be followed through the page the person subscribed to: the app reads only the titles and links on it, as often as it refreshes a feed. It never fetches an article's page on its own, and it does not get around paywalls or logins."
-2. What stays forbidden when the app follows such a page: it does not open, on its own, the articles it finds there or any other page the links lead to; it does not take full text; it does not rewrite or guess the text; it does not get around paywalls or logins. An outside service that turns pages into feeds is still ruled out by promise 1. What the app already does is unchanged: the person opens an article's original page (`v`, `b`), and adding a subscription reads the page given to find its feed (0038) and its icon.
+2. What stays forbidden when the app follows such a page: it does not open, on its own, the articles it finds there or any other page the links lead to; it does not take full text; it does not rewrite or guess the text; it does not get around paywalls or logins. An outside service that turns pages into feeds is still ruled out by promise 1. What the app already does is unchanged: the person opens an article's original page (`v`, `b`), adding a subscription reads the page given to find its feed (0038), and the app reads a site's home page once for its icon (specification 3.5).
 3. The questions to ask when in doubt do not change. Rules for each site would add something to manage (question 2), so the candidate is a general one.
 
 ## Not included
