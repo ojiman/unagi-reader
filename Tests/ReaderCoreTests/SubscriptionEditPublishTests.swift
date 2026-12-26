@@ -119,7 +119,6 @@ import Testing
             ("moveFeed", { try store.moveFeed(id: ids[0], toFolder: "新しい") }),
             ("moveFeeds", { _ = try store.moveFeeds(ids: ids, toFolder: "") }),
             ("updateSubscription", { try store.updateSubscription(zed, title: "a first", folder: "趣味") }),
-            ("importFeed", { _ = try store.importFeed(self.feed("e", title: "New"), folder: "技術") }),
             ("recordFetch", { try store.recordFetch(zed, etag: "\"x\"", lastModified: nil, at: .now) })
         ]
         for (name, edit) in edits {
@@ -127,6 +126,13 @@ import Testing
             #expect(state(store) == saved, "\(name)")
         }
         #expect(store.feed(id: zed.id)?.etag == nil && store.feed(id: zed.id)?.title == "Zed")
+        // The add last, with the refresh's index in use: its failed save drops the index, which then holds unsaved entries,
+        // and the retry follows with nothing in between.
+        let index = EntryIndex(articles: store.articles, memberships: store.memberships)
+        store.refreshEntryIndex = index
+        #expect(throws: (any Error).self) { _ = try store.importFeed(self.feed("e", title: "New"), folder: "技術") }
+        #expect(state(store) == saved)
+        #expect(store.refreshEntryIndex !== index)
         failSave = false
         let added = try store.importFeed(feed("e", title: "New"), folder: "技術")
         #expect(!store.visibleArticleIDs(feedID: added.id, unreadOnly: false, keeping: nil).isEmpty)
