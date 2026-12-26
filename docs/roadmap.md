@@ -22,6 +22,7 @@ Ideas: no order, no issue. When the owner decides to build one, it moves to Next
 - More styling in the note editor: tables, check lists, a preview.
 - More than one note; note folders, search and tags (0049 chose one note).
 - Passing part of the note to an AI; system sharing services; a view of past days; copying the URL.
+- A site with no feed, followed through the page the person subscribed to: titles and links only, without rules for each site (allowed by promise 2 since [decision 0074](decisions/0074-a-site-with-no-feed-followed-through-its-page.md)).
 
 ## Not planned
 
