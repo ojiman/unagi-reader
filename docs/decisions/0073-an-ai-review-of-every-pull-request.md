@@ -12,8 +12,8 @@ The review checklist said what to look at, not who approves, when the owner can 
 ## Decision
 
 1. `REVIEW.md` holds the review rules; `docs/review-checklist.md` is removed. The version on `main` applies.
-2. Every pull request gets an AI review by an agent that did not write it. The owner reads the description, and also the diff of high-risk paths listed in `REVIEW.md`.
-3. The owner merges when CI is green and the latest commit has an `Approve: Yes` with its full SHA, which the owner checks against the review chat.
+2. Every pull request gets an AI review by an agent that did not write it. The owner reads the description, and also the diff of high-risk changes as `REVIEW.md` defines them. Only `REVIEW.md` says which changes need the owner's reading of the diff.
+3. The owner merges (or a writer on the owner's word, as before) when CI is green and the latest commit has an `Approve: Yes` with its full SHA, which the owner checks against the review chat.
 4. Findings need evidence and name the kind of problem; at most three nits. The writer fixes every case and records each finding in the PR description.
 5. After round 3 with P1 findings open, the review stops and the owner decides how to go on.
 
