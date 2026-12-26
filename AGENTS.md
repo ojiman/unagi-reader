@@ -16,7 +16,6 @@ Instructions for coding agents (Claude Code, Codex) and the person who reviews t
 | REVIEW.md | Who reviews and approves a PR, what to look for first, and when the owner merges. |
 | SECURITY.md | How to report a vulnerability (privately), and what to expect. |
 | docs/verification/ | Evidence for a few risky changes. Logs, not rules. |
-| Sources/ReaderCore, Sources/UnagiReader | The core (no UI) and the SwiftUI / AppKit app. |
 | Tests/ | Tests, synthetic data only. A test that checks an acceptance scenario says so in a comment (`// PRD-04`). |
 | scripts/ | Build, CI gate and checks; each `x.sh` has a `test-x.sh`. |
 
@@ -63,9 +62,9 @@ bash scripts/test-check-docs.sh
 
 Several writers may work at once ([decision 0062](docs/decisions/0062-several-writers-under-review.md)); these rules keep that safe.
 
-- **Each writer has its own issue, branch and worktree.** The owner reviews and merges. A writer merges only when the owner has said so for that PR, in the chat or on the PR; the rule below still applies. Dependabot's PRs are never merged by a writer (Boundaries).
-- **No second PR on files an open PR touches.** At most three writers' PRs are open at once (Dependabot's are not counted).
-- **A measurement or a real-app test runs alone on the Mac**, with no other build or test running. A number measured beside another run is not recorded.
+- **Each writer has its own issue, branch and worktree.** Who approves a PR and when the owner merges: [REVIEW.md](REVIEW.md). A writer merges only when the owner has said so for that PR, in the chat or on the PR; the rule below still applies. Dependabot's PRs are never merged by a writer (Boundaries).
+- **No second PR on files an open PR touches**, because it would be built on code that is about to change. At most three writers' PRs are open at once (Dependabot's are not counted): the owner's review is the limit.
+- **A measurement or a real-app test runs alone on the Mac**, with no other build or test running, because the writers share one Mac and another run changes the result. A number measured beside another run is not recorded.
 - **The `main` ruleset needs a PR, `check` and an up-to-date branch.** After another PR merges, bring your branch up to date and wait for `check` again before the owner merges.
 
 ## Starting or resuming
@@ -80,6 +79,7 @@ A new thread has no memory of the last one. Rebuild the state from Git and GitHu
 - Never: read credentials, a destructive `reset` or `clean`, `sudo`, turning the sandbox off, running an outside script. Do not use subagents as a habit; never give a child agent the whole conversation, the person's data or credentials.
 - Never push to `main`. Never sign, submit or publish an app without the owner's instruction. A new or changed dependency (SwiftSoup is pinned exactly) needs the owner's instruction. Dependabot opens update PRs every week for the Swift packages and the GitHub Actions (`.github/dependabot.yml`; CodeQL's actions come as one PR, because init and analyze must share a version); they are changed dependencies, so do not merge one yourself. Read the change and its CI result, and leave the decision to the owner. Their titles ("Bump …") are exempt from the PR title rule.
 - No unattended workers, and do not resume the Keychain probe. Every writer keeps these boundaries; the sandbox of each agent is the owner's setting, and this file does not enforce it. A reviewer reading a fixed commit is not "read-only isolation" because a prompt says so.
+- Some of these are also enforced, where a mistake cannot be undone: a GitHub ruleset for `v*` tags (no deletion or move; `main`'s is under [Writers at the same time](#writers-at-the-same-time)), and, for Claude Code, the deny and ask rules in `.claude/settings.json` (for example, `gh pr merge` asks first). Those rules match listed command forms only, and Codex does not read that file, so the sentences here still apply to every writer.
 - `docs/vision.md` is the owner's words; change it only on the owner's instruction. Check every feature against its four questions.
 - Data: no compatibility between betas, saves within one version are kept, from 1.0 nothing is lost ([decision 0003](docs/decisions/0003-beta-data-compatibility.md), specification 7.1). Never delete an unreadable store automatically.
 
