@@ -55,7 +55,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0059](0059-send-the-article-to-the-note.md) | Send the article to the note: an insertion the person asks for; no AI summary | valid |
 | [0060](0060-language-settings-and-ui-localization.md) | Language settings, independent defaults and AI-prepared UI localization | valid (built; product acceptance is separate) |
 | [0061](0061-no-deleting-all-bodies-at-once.md) | No action deletes all article bodies at once | valid (built; no action deletes all bodies at once) |
-| [0062](0062-several-writers-under-review.md) | Several writers at once, each on its own issue, under the owner's review | valid |
+| [0062](0062-several-writers-under-review.md) | Several writers at once, each on its own issue, under the owner's review | valid; point 5 is replaced by 0073 |
 | [0063](0063-export-opml.md) | Export the subscriptions as an OPML file | valid (approved when its PR is merged) |
 | [0064](0064-opening-the-note-gives-it-the-keyboard.md) | Opening the note gives it the keyboard | valid (built) |
 | [0065](0065-ci-and-local-verification.md) | CI guards main; product behavior is verified locally | valid |
@@ -66,6 +66,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0070](0070-closing-the-note-has-no-reverse-motion.md) | Closing the note has no reverse motion | valid |
 | [0071](0071-semantic-versions-and-a-milestone-per-release.md) | Semantic versions, and a milestone per release | valid; the milestone's owner is replaced by 0072 |
 | [0072](0072-agents-prepare-a-release.md) | Agents prepare a release; the owner checks and publishes | valid (approved when its PR is merged) |
+| [0073](0073-an-ai-review-of-every-pull-request.md) | An AI review of every pull request, by risk, with a round limit | valid (approved when its PR is merged) |
 
 ## Removed from the working tree
 

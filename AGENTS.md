@@ -13,7 +13,7 @@ Instructions for coding agents (Claude Code, Codex) and the person who reviews t
 | docs/decisions/ | Who decided what and why. Read when you need the reason for a rule. |
 | docs/roadmap.md | The order of the work. Units of work are GitHub issues. |
 | docs/user-guide.md, README.md | How to use it. They follow the specification and define nothing. |
-| docs/review-checklist.md | The lens for an independent review of a fixed commit. |
+| REVIEW.md | Who reviews and approves a PR, what to look for first, and when the owner merges. |
 | SECURITY.md | How to report a vulnerability (privately), and what to expect. |
 | docs/verification/ | Evidence for a few risky changes. Logs, not rules. |
 | Sources/ReaderCore, Sources/UnagiReader | The core (no UI) and the SwiftUI / AppKit app. |
@@ -96,7 +96,7 @@ Always:
 
 Verification by risk is defined in [architecture 5](docs/architecture.md#5-build-and-ci).
 
-Evidence stays small: a verification record only for a risky change or a PASS that 1.0 relies on, at most one per PR, the result in the first three lines. No raw logs or probe code in the repository. A low-risk review is one pass.
+Evidence stays small: a verification record only for a risky change or a PASS that 1.0 relies on, at most one per PR, the result in the first three lines. No raw logs or probe code in the repository.
 
 ## Language
 
