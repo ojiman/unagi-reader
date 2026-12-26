@@ -57,7 +57,7 @@ Before any directory, store, cache or refresh initialization, `AppDataDirectory`
 
 ### 3.3 Retention
 
-- `purgeExpired(at:)` (`ContentRetention`) runs at launch, on return to the app and every 30 minutes. Expired or deleted bodies and images do not come back when a feed is received again. Changing the period checks both the old and the new limit.
+- `purgeExpired(at:)` (`ContentRetention`) runs at launch, on return to the app and with each automatic refresh (`FeedRefreshController.automaticInterval`, 10 minutes). Expired or deleted bodies and images do not come back when a feed is received again. Changing the period checks both the old and the new limit.
 - Content removal resolves articles through the ID index and fetches only snapshots whose article IDs were requested. The deletion preview, which every purge runs, fetches only the snapshots of expired or deleted articles (#250). A deletion marker does not skip cleanup of any leftover summary, image or snapshot.
 - `ContentSnapshot.bodyFormatData` (optional JSON) holds the link and quote layout; it is used only when it matches the saved text, else the plain text is shown. Deleting a body deletes its snapshot and format.
 
@@ -148,7 +148,7 @@ Choose checks by the change, rather than running every command for every PR:
 | CI or support scripts | Their control-flow/selection tests and the affected CI command; CI checks its own build environment. |
 | Any PR changing `Sources/UnagiReader/**` | Before merging, run the CI-excluded tests on local macOS 27 with the filtered command in [AGENTS.md](../AGENTS.md#commands), alone with no other build or test running. Record the commit, environment and result in the PR. |
 | Small UI or behavior change | Related logic tests. Before merging a screen change, check the changed operations in a synthetic packaged app on macOS 27 when hosted tests cannot show them. |
-| Store/model, concurrency, external writes, retention or deletion | All Swift tests and an independent review of a fixed commit; also a Release build and a synthetic run when UI or packaging changes. |
+| Store/model, concurrency, external writes, retention or deletion | All Swift tests; the review is high risk ([REVIEW.md](../REVIEW.md)); also a Release build and a synthetic run when UI or packaging changes. |
 | Performance | Measure the affected scenario on the local Mac, alone with no other build or test running. Specification 2.1 budgets stay unchanged. |
 
 The full Swift command in [AGENTS.md](../AGENTS.md#commands) still runs every test, including local-only cases and the filter timing assertion. It is available for broad changes and release verification; it is not mandatory for each small change. Check that every started test ended with `scripts/check-test-log.sh`; exit code zero alone is insufficient.

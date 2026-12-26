@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh release create *)",
+      "Bash(gh release edit *--draft=false*)",
+      "Bash(gh release delete *)",
+      "Bash(gh api *releases*draft=false*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git push --delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * --delete*)",
+      "Bash(git push * -d *)",
+      "Bash(git push * :v*)",
+      "Bash(git push * :refs/*)",
+      "Bash(git reset --hard*)",
+      "Bash(git * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(security *)",
+      "Bash(sudo *)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *-X PUT*/merge*)",
+      "Bash(gh api */merge*-X PUT*)",
+      "Bash(gh api *--method PUT*/merge*)",
+      "Bash(gh api */merge*--method PUT*)",
+      "Bash(gh api graphql*mergePullRequest*)"
+    ]
+  }
+}

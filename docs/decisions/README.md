@@ -21,7 +21,7 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0019](0019-v1-simplification-notes.md) | V1 simplification: notes replace themes | valid in part (points 2, 3, 5, 6, 8 replaced by 0049) |
 | [0023](0023-rename-to-unagi-reader.md) | Rename to Unagi Reader | valid |
 | [0024](0024-remove-the-old-name-from-code-and-scratch.md) | Remove the old name from code and scratch paths | valid |
-| [0025](0025-refresh-feel.md) | The feel of a refresh | valid |
+| [0025](0025-refresh-feel.md) | The feel of a refresh | valid; the automatic interval is now 10 minutes |
 | [0026](0026-article-list-row-spacing.md) | More room in the article list rows | valid |
 | [0027](0027-calmer-colours.md) | Calmer colours | valid |
 | [0028](0028-article-list-type-sizes.md) | Article list: the headline leads | valid |
@@ -49,13 +49,13 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0053](0053-plain-http-feeds-are-not-supported.md) | Plain `http://` feeds are not supported; the sentence when the https form fails | valid |
 | [0054](0054-translation-on-the-mac-not-stored.md) | Translation runs on the Mac with the system's framework, and is not stored | valid |
 | [0055](0055-a-keyword-filter-for-the-list.md) | A keyword filter for the article list | valid (the magnifier's place: 0057) |
-| [0056](0056-the-feed-text-only.md) | The article shows the feed's text only: no full-text fetch, no coverage line | valid |
+| [0056](0056-the-feed-text-only.md) | The article shows the feed's text only: no full-text fetch, no coverage line | valid; promise 2's wording is changed again by 0074 |
 | [0057](0057-each-column-has-its-own-band.md) | Each column has its own band; no system toolbar | valid |
 | [0058](0058-unagi-reader-defines-its-own-requirements.md) | Unagi Reader defines its own requirements | valid |
 | [0059](0059-send-the-article-to-the-note.md) | Send the article to the note: an insertion the person asks for; no AI summary | valid |
 | [0060](0060-language-settings-and-ui-localization.md) | Language settings, independent defaults and AI-prepared UI localization | valid (built; product acceptance is separate) |
 | [0061](0061-no-deleting-all-bodies-at-once.md) | No action deletes all article bodies at once | valid (built; no action deletes all bodies at once) |
-| [0062](0062-several-writers-under-review.md) | Several writers at once, each on its own issue, under the owner's review | valid |
+| [0062](0062-several-writers-under-review.md) | Several writers at once, each on its own issue, under the owner's review | valid; point 5 is replaced by 0073 |
 | [0063](0063-export-opml.md) | Export the subscriptions as an OPML file | valid (approved when its PR is merged) |
 | [0064](0064-opening-the-note-gives-it-the-keyboard.md) | Opening the note gives it the keyboard | valid (built) |
 | [0065](0065-ci-and-local-verification.md) | CI guards main; product behavior is verified locally | valid |
@@ -66,6 +66,8 @@ A decision record says who decided what, when and why. It is not where the curre
 | [0070](0070-closing-the-note-has-no-reverse-motion.md) | Closing the note has no reverse motion | valid |
 | [0071](0071-semantic-versions-and-a-milestone-per-release.md) | Semantic versions, and a milestone per release | valid; the milestone's owner is replaced by 0072 |
 | [0072](0072-agents-prepare-a-release.md) | Agents prepare a release; the owner checks and publishes | valid (approved when its PR is merged) |
+| [0073](0073-an-ai-review-of-every-pull-request.md) | An AI review of every pull request, by risk, with a round limit | valid (approved when its PR is merged) |
+| [0074](0074-a-site-with-no-feed-followed-through-its-page.md) | A site with no feed may be followed through its page | valid (approved when its PR is merged) |
 
 ## Removed from the working tree
 

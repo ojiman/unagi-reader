@@ -27,7 +27,7 @@ A smooth feel is part of the value. It is not polish added at the end.
 ## Promises
 
 1. **Your data stays on your Mac.** No account, no backend, no sync, and no AI of the app's own.
-2. **The source's text, as the source gives it.** The app shows what the feed gives, and the original page is one key away. It does not fetch pages on its own, and it does not get around paywalls or logins.
+2. **The source's text, as the source gives it.** The app shows what the feed gives, and the original page is one key away. A site with no feed can be followed through the page the person subscribed to: the app reads only the titles and links on it, as often as it refreshes a feed. It never fetches an article's page on its own, and it does not get around paywalls or logins.
 3. **Light over many.** We add a feature only if it makes the loop smoother. We keep the number of things a person must manage (folders, tags, goals, settings) as small as we can.
 
 ## Questions to ask when you waver
@@ -39,4 +39,4 @@ A smooth feel is part of the value. It is not polish added at the end.
 
 ## About this page
 
-It changes only by the owner's instruction, with a decision record: [0019](decisions/0019-v1-simplification-notes.md), [0049](decisions/0049-one-note-and-no-ai-of-its-own.md), [0050](decisions/0050-the-note-screen-closes-like-the-original-page.md), [0052](decisions/0052-the-reading-screen-is-four-areas.md), [0058](decisions/0058-unagi-reader-defines-its-own-requirements.md) and [0069](decisions/0069-vision-wording-for-1-0.md).
+It changes only by the owner's instruction, with a decision record: [0019](decisions/0019-v1-simplification-notes.md), [0049](decisions/0049-one-note-and-no-ai-of-its-own.md), [0050](decisions/0050-the-note-screen-closes-like-the-original-page.md), [0052](decisions/0052-the-reading-screen-is-four-areas.md), [0058](decisions/0058-unagi-reader-defines-its-own-requirements.md), [0069](decisions/0069-vision-wording-for-1-0.md) and [0074](decisions/0074-a-site-with-no-feed-followed-through-its-page.md).
