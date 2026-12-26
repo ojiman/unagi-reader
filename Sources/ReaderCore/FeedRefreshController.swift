@@ -179,7 +179,7 @@ extension ReaderStore {
     }
     /// After a batch saved in its own context: the library context fetches the batch's feeds, changed articles and new memberships again,
     /// once each, so its instances take the saved values and the new ones are registered for the publication.
-    private func refetch(feedIDs: [UUID], index: EntryIndex?) throws {
+    func refetch(feedIDs: [UUID], index: EntryIndex?) throws {
         if !feedIDs.isEmpty { _ = try context.fetch(FetchDescriptor<Feed>(predicate: #Predicate { feedIDs.contains($0.id) })) }
         guard let index else { return }
         let ids = Array(index.changedArticleIDs), keys = index.newMembershipKeys
@@ -205,6 +205,6 @@ extension ReaderStore {
         try reloadIfNeeded()
         guard let feed = self.feed(id: feed.id) else { return }
         feed.etag = etag; feed.lastModified = lastModified; feed.lastFetchedAt = at
-        try save(); try reload()
+        try save()      // the subscription's own fields: no list changes (#483)
     }
 }
