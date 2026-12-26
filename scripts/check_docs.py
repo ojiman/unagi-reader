@@ -27,9 +27,9 @@ ROADMAP_ISSUE = re.compile(r"issues/(\d+)\b")
 
 
 def markdown_files(root):
-    """README.md, AGENTS.md, and every Markdown file under docs/ and .github/."""
+    """README.md, AGENTS.md, REVIEW.md, and every Markdown file under docs/ and .github/."""
     found = []
-    for name in ("README.md", "AGENTS.md"):
+    for name in ("README.md", "AGENTS.md", "REVIEW.md"):
         if os.path.isfile(os.path.join(root, name)):
             found.append(name)
     for top in ("docs", ".github"):

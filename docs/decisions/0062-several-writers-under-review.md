@@ -1,6 +1,6 @@
 # 0062 Several writers at once, each on its own issue, under the owner's review
 
-- Status: valid (the ruleset is set; the sandbox of each agent is not verified here)
+- Status: valid (the ruleset is set; the sandbox of each agent is not verified here); point 5 is replaced by 0073
 - Date: 2026-10-18
 - Decider: the owner (PdM), in the chat of 2026-10-18. The agent set out the risks and the proposal; the owner agreed and changed the ruleset the same day.
 - Replaces: 0002 (one supervised implementation writer at a time)

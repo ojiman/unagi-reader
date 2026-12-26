@@ -33,6 +33,13 @@ class LinkTests(unittest.TestCase):
             write(root, "README.md", text)
             self.assertEqual(check_docs.link_problems(root), [])
 
+    def test_a_broken_link_in_the_review_guide_is_reported(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "REVIEW.md", "[gone](docs/gone.md)\n")
+            problems = check_docs.link_problems(root)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("REVIEW.md:1", problems[0])
+
     def test_a_link_from_the_repository_root_and_a_parent_folder_resolve(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "AGENTS.md", "x\n")
