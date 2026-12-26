@@ -6,6 +6,8 @@ import SwiftData
     public private(set) var articles: [Article] = []
     public private(set) var feeds: [Feed] = []
     public private(set) var contentRevision = 0
+    /// Changes when subscriptions change folders without a reload (#483): a folder's list is read again, the other lists are not rebuilt.
+    public private(set) var folderRevision = 0
     /// Changes after a read mark saved through a small context: the shown article took the values by a refetch, which does not notify it.
     public private(set) var readRevision = 0
     public private(set) var settings: ReaderSettings?
@@ -88,7 +90,7 @@ import SwiftData
                 return a == b ? $0.offset < $1.offset : a > b
             }.map(\.element)
         }
-        feeds = try context.fetch(FetchDescriptor<Feed>(sortBy: [SortDescriptor(\.title)]))
+        feeds = try context.fetch(FetchDescriptor<Feed>()).sorted(by: Self.subscriptionOrder)
         memberships = try context.fetch(FetchDescriptor<FeedMembership>())
         // Ties on the timestamp break by a stable key, so equal times never reorder between launches.
         notes = try noteContext.fetch(FetchDescriptor<Note>()).sorted {
@@ -184,7 +186,7 @@ import SwiftData
         }
         for (feedID, ids) in feedUpdates { feedArticleIDs[feedID] = orderedIDs(feedArticleIDs[feedID] ?? [], updating: ids) }
         for (folder, ids) in folderUpdates { folderIndex[folder] = orderedIDs(folderIndex[folder] ?? [], updating: ids) }
-        if titlesChanged { feeds.sort(using: SortDescriptor(\.title)) }
+        if titlesChanged { feeds.sort(by: Self.subscriptionOrder) }
         if !index.changedArticles.isEmpty { contentRevision += 1 }
         index.clearChanges()
     }
@@ -263,13 +265,43 @@ import SwiftData
 
     @discardableResult public func importFeed(_ parsed: ParsedFeed, receivedAt: Date = .now, folder: String? = nil) throws -> Feed {
         try reloadIfNeeded()
-        let index = EntryIndex(articles: articles, memberships: memberships)
+        if refreshEntryIndex == nil { refreshEntryIndex = EntryIndex(articles: articles, memberships: memberships) }
+        let index = refreshEntryIndex!
+        let known = feeds.first { $0.sourceURL == parsed.sourceURL.absoluteString }, folderBefore = known?.folder
         do {
             let feed = try merge(parsed, receivedAt: receivedAt, folder: folder, index: index)
             try save()
-            try reload()
+            // Saved: the feed and what it changed are published as a refresh publishes them, without reloading the library (#483).
+            if feedIndex[feed.id] == nil { feeds.append(feed); feedIndex[feed.id] = feed }
+            try refetch(feedIDs: [], index: index)
+            try publishRefresh(index: index, titlesChanged: true)
+            if let known, known.folder != folderBefore { publishSubscriptionChange(titlesChanged: false) }
             return feed
         } catch { rollback(); throw error }
+    }
+
+    /// Subscriptions by name, then by ID between equal names: a reload and an edit in memory give the same order (#483).
+    static func subscriptionOrder(_ a: Feed, _ b: Feed) -> Bool {
+        switch SortDescriptor(\Feed.title).compare(a, b) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: a.id.uuidString < b.id.uuidString
+        }
+    }
+
+    /// After a saved change of subscriptions' folders or titles (#483): the folder lists, their unread counts and the order of the
+    /// subscriptions are rebuilt from memory. No article changed, so the other lists and indexes stay, and only folder lists are notified.
+    func publishSubscriptionChange(titlesChanged: Bool) {
+        if titlesChanged { feeds.sort(by: Self.subscriptionOrder) }
+        let folderOf = Dictionary(uniqueKeysWithValues: feeds.map { ($0.id, $0.folder) })
+        var index: [String: [UUID]] = [:]
+        for id in articleIDs {
+            guard let feedIDs = articleFeeds[id] else { continue }
+            for folder in Set(feedIDs.compactMap { folderOf[$0] }) { index[folder, default: []].append(id) }
+        }
+        folderIndex = index
+        folderUnreadCounts = index.mapValues { $0.filter { unreadIDs.contains($0) }.count }
+        folderRevision += 1
     }
 
     /// Adds or updates the feed and its entries in `target` (the library context unless given), without saving. `stored` is the feed's model in
@@ -388,7 +420,7 @@ import SwiftData
         let title = SingleLineText.name(title)
         guard !title.isEmpty else { throw FeedImportError.missingTitle }
         feed.title = title; feed.folder = SingleLineText.name(folder); feed.customTitle = true
-        try save(); try reload()
+        try save(); publishSubscriptionChange(titlesChanged: true)
     }
 
     /// Keeps the icon a subscription's home page names (#441), unless the subscription changed its address or got an icon meanwhile.

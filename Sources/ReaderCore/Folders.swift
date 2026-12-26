@@ -2,7 +2,7 @@ import Foundation
 
 extension ReaderStore {
     public func folderArticleIDs(folder: String, keeping: UUID?) -> [UUID] {
-        _ = contentRevision
+        _ = contentRevision; _ = folderRevision
         let values = folderIndex[folder] ?? []
         guard let keeping, !values.contains(keeping), article(id: keeping) != nil else { return values }
         let members = Set(values)
@@ -14,7 +14,7 @@ extension ReaderStore {
         guard let feed = feed(id: id) else { return }
         let name = SingleLineText.name(toFolder)
         guard feed.folder != name else { return }
-        feed.folder = name; try save(); try reload()
+        feed.folder = name; try save(); publishSubscriptionChange(titlesChanged: false)
     }
     /// Moves subscriptions into a folder (empty means unfiled), with one save. Returns whether any of them changed folder: dropping on the
     /// folder a subscription is already in, or an unknown subscription, changes nothing and saves nothing.
@@ -24,7 +24,7 @@ extension ReaderStore {
         let moving = ids.compactMap { feed(id: $0) }.filter { $0.folder != name }
         guard !moving.isEmpty else { return false }
         for feed in moving { feed.folder = name }
-        try save(); try reload()
+        try save(); publishSubscriptionChange(titlesChanged: false)
         return true
     }
     public func renameFolder(from: String, to: String) throws {
@@ -32,6 +32,6 @@ extension ReaderStore {
         let source = SingleLineText.name(from), target = SingleLineText.name(to)
         guard source != target else { return }
         for feed in feeds where feed.folder == source { feed.folder = target }
-        try save(); try reload()
+        try save(); publishSubscriptionChange(titlesChanged: false)
     }
 }
