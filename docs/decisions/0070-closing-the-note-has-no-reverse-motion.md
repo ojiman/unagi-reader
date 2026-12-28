@@ -7,7 +7,7 @@
 
 ## Why
 
-The animated return made the article reflow while the note, the list and the sidebar competed for width (#215). Removing the note's and the list's motion made closing smoother; the numbers are in the [verification record](../verification/note-close-215.md).
+The animated return made the article reflow while the note, the list and the sidebar competed for width (#215). Removing the note's and the list's motion made closing smoother; the numbers are in the [verification record](https://github.com/ojiman/unagi-reader/blob/3c3ef7b/docs/verification/note-close-215.md).
 
 ## Decision
 

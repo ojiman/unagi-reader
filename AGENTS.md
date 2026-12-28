@@ -7,15 +7,13 @@ Instructions for coding agents (Claude Code, Codex) and the person who reviews t
 | Path | Role |
 |---|---|
 | docs/vision.md | Why the product exists, for whom, the promises, the questions to ask when in doubt. Above everything else. |
-| docs/specification.md | What V1 is and is not, as the person sees it. The source of truth for behavior. |
+| docs/specification.md | What the app promises and the rules a change must keep. Sizes, colours, timings and look-only labels are not there: the code and its tests are their source. |
 | docs/spec-style.md | How to write the specification. |
 | docs/architecture.md | How it is built, and the technical contracts a change must keep. |
 | docs/decisions/ | Who decided what and why. Read when you need the reason for a rule. |
-| docs/roadmap.md | The order of the work. Units of work are GitHub issues. |
 | docs/user-guide.md, README.md | How to use it. They follow the specification and define nothing. |
 | REVIEW.md | Who reviews and approves a PR, what to look for first, and when the owner merges. |
 | SECURITY.md | How to report a vulnerability (privately), and what to expect. |
-| docs/verification/ | Evidence for a few risky changes. Logs, not rules. |
 | Tests/ | Tests, synthetic data only. A test that checks an acceptance scenario says so in a comment (`// PRD-04`). |
 | scripts/ | Build, CI gate and checks; each `x.sh` has a `test-x.sh`. |
 
@@ -37,7 +35,7 @@ bash scripts/test-make-synthetic-copy.sh                                 # copy,
 bash scripts/run-ui-smoke.sh                                            # real-app XCUITest; build the app first, needs a logged-in desktop
 bash scripts/test-run-ui-smoke.sh                                       # synthetic feed and result-check tests; no app is launched
 git diff --check
-python3 scripts/check_docs.py                                          # links, decision numbers and statuses, PRD tags (--online: closed issues in marks and the roadmap)
+python3 scripts/check_docs.py                                          # links, decision numbers and statuses, PRD tags (--online: closed issues in status marks)
 bash scripts/test-check-docs.sh
 ```
 
@@ -48,7 +46,7 @@ bash scripts/test-check-docs.sh
 
 ## How work is tracked
 
-- **The roadmap** is the order, short, with links. **An issue** is a unit of work someone can start today and know when it is done: Problem, Acceptance Criteria, Constraints, Out of scope. A bug, tech debt or a question for the owner is an issue at once. **An idea** is one line in the roadmap's candidates. Work in none of these is not tracked: open an issue instead of leaving a note in a chat or a PR.
+- **An issue** is a unit of work someone can start today and know when it is done: Problem, Acceptance Criteria, Constraints, Out of scope. A bug, tech debt or a question for the owner is an issue at once. Work that is not an issue is not tracked: open an issue instead of leaving a note in a chat or a PR. There is no roadmap; the open milestone is the next release.
 - **One issue, one pull request, `Fixes #n`.** Say that you take it. An issue with an open question for the owner waits for the answer.
 - **PR titles start with the kind:** `feat:`, `fix:`, `refactor:`, `test:`, `docs:` or `ci:`.
 - **A bug found on the way** becomes a new issue, not a bigger PR. For a single UI or timing-sensitive failure on the shared Mac, see the next rule. A **security hole** does not go in a public issue ([SECURITY.md](SECURITY.md)); tell the owner, who reports it as a private advisory.
@@ -56,7 +54,7 @@ bash scripts/test-check-docs.sh
 - **Labels say who writes and what can run beside what.** `codex` marks an issue that Codex writes; any other issue is Claude Code's. `area:no-screen` touches no screen: it can run beside screen work. `area:reader-view` touches `ReaderView.swift` and its long modifier chain: one at a time. `area:store` touches `ReaderStore`, retention or the models: one at a time. `no-spec` marks an enhancement that needs no specification entry.
 - **Where PRs collide:** `ReaderView.swift`, the store, the end of the decision index, and decision numbers (take the next free number when you open the PR; renumber if `main` moved).
 - **A milestone per release**, named by its version (1.0.1 for bug fixes, 1.1.0 for features; [decision 0071](docs/decisions/0071-semantic-versions-and-a-milestone-per-release.md)). An agent prepares the release with the [`release` skill](.claude/skills/release/SKILL.md), up to the draft; the owner checks the DMG and publishes ([decision 0072](docs/decisions/0072-agents-prepare-a-release.md)).
-- **A plan** for work of several PRs goes to `docs/superpowers/plans/` and is deleted when its last PR merges.
+- **A plan** for work of several PRs goes in its issue, not in a file.
 
 ## Writers at the same time
 
@@ -90,13 +88,13 @@ Always:
 1. One theme per PR. Bugs the owner reported come before polish. Say what the PR does not include.
 2. A bug is reproduced by a failing test first; the PR records both results.
 3. Unverified behavior is never written as PASS (macOS 27.0, input methods, VoiceOver, Reduce Motion, long use). The PR lists what it leaves unverified.
-4. A change of behavior or policy changes the specification or the architecture in the same PR. When the owner **decides** a behavior before it is built, write it in the specification the same day with `[not built #n]` (a docs PR of its own) and let the issue link to that section; a decision left in an issue comment is lost. CI enforces it: every open `enhancement` of an open milestone must be named by a mark in the specification, or carry the label `no-spec` (it changes nothing the person sees). The PR that closes the issue (`Fixes #n`) removes its mark; the check treats that issue as done. A **decision record** only when a policy, or what a person can do or rely on, changes; layout, sizes, timings and wording go to the specification only.
+4. A change of behavior or policy changes the specification or the architecture in the same PR. When the owner **decides** a behavior before it is built, write it in the specification the same day with `[not built #n]` (a docs PR of its own) and let the issue link to that section; a decision left in an issue comment is lost. CI enforces it: every open `enhancement` of an open milestone must be named by a mark in the specification, or carry the label `no-spec` (it changes nothing the person sees). The PR that closes the issue (`Fixes #n`) removes its mark; the check treats that issue as done. A **decision record** only when a policy, or what a person can do or rely on, changes; layout, sizes, timings and wording live in the code and its tests.
 5. A save or change the person asked for is never reported as done when it was not (`try?` that drops a failure; text lost because its target is gone). Cancellation, a stale async answer and an action with nothing to act on are legitimate no-ops; keep them distinct.
 6. **A document PR removes what it replaces.** When you add a rule, delete the old wording in the same PR; do not repeat a rule that has a home (vision, specification, architecture, this file) — link to it. A PR that only adds text says why.
 
 Verification by risk is defined in [architecture 5](docs/architecture.md#5-build-and-ci).
 
-Evidence stays small: a verification record only for a risky change or a PASS that 1.0 relies on, at most one per PR, the result in the first three lines. No raw logs or probe code in the repository.
+Evidence goes in the PR description, the result first. No verification files, raw logs or probe code in the repository.
 
 ## Language
 
@@ -109,6 +107,6 @@ The chat with the owner is in Japanese; everything else is in English (the owner
 - The CI compiler (Swift 6.3.3, Debug) aborted the process in `swift_task_dealloc` ("freed pointer was not the last allocation") when a task called an async throwing closure written as a default argument of `init` and that call threw on cancellation (#266). The same closure passed by a caller was fine. Call the real function directly in the task; keep injectable closures optional for tests.
 - The CI compiler gave up type-checking when `ReaderView`'s modifier chain grew (PR #96; local Swift 6.4 was fine). The chain is now short stages (`splitView`, `readerLifecycle`, `readerKeys`, `readerPresentations`, `reader`; #132): add a modifier to the stage it belongs to, or start a new stage. Window-level modifiers stay outside, as a `ViewModifier` in `body` (as `OPMLImportPresentation`).
 - A view that comes and goes with a column fold and carries `.ignoresSafeArea` itself made the layout loop until AppKit raised an exception, in narrow windows (#222, the filter bar). Put the modifier on a container that stays. A hosted test cannot show it; run the packaged app at about 1,170 pt, open the note and press the layout button.
-- A hosted UI test must not call `NSButton.performClick`: its nested event loop can stop the run loop, and the test process ends with exit code 0 and no summary line. Drive the app with the key handlers (`NativeArticleList.Table.keyHandler`). Use the checked local command above too: exit code 0 alone is not a pass. Write output directly to the log, not through `tee` (#186). Run a changed UI suite several times. Evidence and limits: [UI test completion](docs/verification/ui-test-completion.md).
+- A hosted UI test must not call `NSButton.performClick`: its nested event loop can stop the run loop, and the test process ends with exit code 0 and no summary line. Drive the app with the key handlers (`NativeArticleList.Table.keyHandler`). Use the checked local command above too: exit code 0 alone is not a pass. Write output directly to the log, not through `tee` (#186). Run a changed UI suite several times.
 - Hosted tests that fold split view columns run one after another, under `SplitViewFoldTests` (`Tests/ReaderUITests/ReaderLayoutTests.swift`).
 - Three problems showed only in CI (PR #10 SwiftData rollback, PR #12 the packaged app's signature, PR #14 the compiler). Local success is necessary, not sufficient.

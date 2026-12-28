@@ -106,9 +106,8 @@ Issues and pull requests are welcome.
 |---|---|
 | [User guide](docs/user-guide.md) | Every key and setting, backup, using the note with an AI |
 | [Vision](docs/vision.md) | What the app is for, its promises, and what it will not do |
-| [Specification](docs/specification.md) | What the app does, rule by rule |
+| [Specification](docs/specification.md) | What the app promises, and the rules a change must keep |
 | [Architecture](docs/architecture.md) | How it is built |
-| [Roadmap](docs/roadmap.md) | What comes next |
 | [Decision records](docs/decisions/README.md) | Why things are the way they are |
 
 ## Security

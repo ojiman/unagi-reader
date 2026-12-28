@@ -4,9 +4,8 @@
   python3 scripts/check_docs.py             Offline: relative links resolve, decision numbers are unique and in the index,
                                             a record that a newer one replaces names the newer one in its Status, and each
                                             acceptance scenario checked by tests is named by a test (`// Checks PRD-04`).
-  python3 scripts/check_docs.py --online    Also: the issues named in the specification's status marks and in the active
-                                            parts of the roadmap are open (a closed issue means the mark or the line is
-                                            stale); and every open `enhancement` of an open milestone (one per release,
+  python3 scripts/check_docs.py --online    Also: the issues named in the specification's status marks are open (a closed
+                                            issue means the mark is stale); and every open `enhancement` of an open milestone (one per release,
                                             decision 0071) is named by a status mark of the specification, or has the label
                                             `no-spec`. Needs `gh` and a token (GH_TOKEN) that can read issues.
 
@@ -23,7 +22,6 @@ SKIP_DIRS = {".git", ".build", ".claude", ".superpowers", "node_modules"}
 MARK = re.compile(r"\[(\s*(?:未実装|実装済み|not built|not measured|built)[^\]]*)\]")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 ISSUE_NUMBER = re.compile(r"#(\d+)")
-ROADMAP_ISSUE = re.compile(r"issues/(\d+)\b")
 
 
 def markdown_files(root):
@@ -166,20 +164,6 @@ def status_mark_issues(text):
     return found
 
 
-def roadmap_issues(text):
-    """(issue number, line) for the issues linked outside the section 'Done (history)'."""
-    found = []
-    skipping = False
-    for number, line in enumerate(text.split("\n"), 1):
-        if line.startswith("## "):
-            skipping = line.startswith("## Done")
-        if skipping:
-            continue
-        for issue in ROADMAP_ISSUE.findall(line):
-            found.append((int(issue), number))
-    return found
-
-
 def issue_problems(root, state_of):
     """`state_of(number)` returns 'OPEN' or 'CLOSED' (it may raise when the issue does not exist)."""
     problems = []
@@ -193,8 +177,7 @@ def issue_problems(root, state_of):
                 cache[number] = f"UNKNOWN: {error}"
         return cache[number]
 
-    checks = [("docs/specification.md", status_mark_issues, "the status mark names #{n}, which is closed: remove the mark (the work is done)"),
-              ("docs/roadmap.md", roadmap_issues, "#{n} is closed: move the line to 'Done (history)' or remove it")]
+    checks = [("docs/specification.md", status_mark_issues, "the status mark names #{n}, which is closed: remove the mark (the work is done)")]
     for relative, finder, message in checks:
         path = os.path.join(root, relative)
         if not os.path.isfile(path):
@@ -266,7 +249,7 @@ def github_state(repository):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    parser.add_argument("--online", action="store_true", help="also check the issues named in the marks and the roadmap")
+    parser.add_argument("--online", action="store_true", help="also check the issues named in the status marks and the milestone enhancements")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     parser.add_argument("--closing", default=os.environ.get("CLOSING_ISSUES", ""),
                         help="the issues the pull request closes, such as \"126,139\": the release check treats them as done")

@@ -1,6 +1,6 @@
 # Unagi Reader user guide
 
-How to start Unagi Reader, how it keeps your data, and how to use it. Labels are the English ones. If this guide and the app differ, the [specification](specification.md) decides; please tell us.
+How to start Unagi Reader, how it keeps your data, and how to use it. Labels are the English ones. If this guide and the app differ, please tell us.
 
 ## 1. Start the app
 
@@ -13,12 +13,9 @@ To look around without your real library, run `bash scripts/make-synthetic-copy.
 ## 2. Your data
 
 - The library is `~/Library/Application Support/UnagiReader/Reader.store`. A new library starts empty. Restarting the same version keeps everything.
-- **From 1.0, an update keeps your library.** A library from a beta (before 1.0) may not open in a newer version. The app then shows **Could Not Open Library** and never deletes or recreates it by itself.
-- If an older library with several notes can be opened, the app keeps only the note you edited last and deletes the other notes. This cannot be undone; back up before updating. This does not guarantee that every beta library can be opened.
+- **An update keeps your library.** If the app ever cannot open it, it shows **Could Not Open Library** and never deletes or recreates it by itself.
 
 ### Back up the library by hand
-
-Do this before you update from a beta.
 
 1. Quit Unagi Reader (⌘Q).
 2. In Finder choose Go ▸ Go to Folder and open `~/Library/Application Support/`.
@@ -107,7 +104,7 @@ The app has no AI of its own. It does not summarize, suggest or write, and it ne
 - Article texts and summaries: 30 days by default; choose 7, 30 or 90 days or 1 Year in Settings ▸ Articles ▸ Retention. The days count from first receipt until the first reading, then from that first reading. Fetching again, marking unread or adding a Star does not restart the clock.
 - When the text expires, the title, the link and the Star stay.
 - Shortening the period asks you first.
-- **The note never expires.** The older-library cleanup described in section 2 is a separate beta upgrade step.
+- **The note never expires.**
 
 ## 6. For developers
 
