@@ -12,9 +12,11 @@ import WebKit
         self.view = view
         let controller = view.configuration.userContentController
         controller.add(self, contentWorld: Self.world, name: "unagiReaderKey")
+        // The page passes on exactly the reader's commands (the shortcut list names the same letters).
+        let keys = ReaderCommand.allCases.map { "'\($0.rawValue)'" }.joined(separator: ",")
         let source = """
         (() => {
-          const keys = new Set(['j','k','s','n','Escape']);
+          const keys = new Set([\(keys)]);
           document.addEventListener('keydown', event => {
             if (!event.isTrusted || event.isComposing || event.keyCode === 229 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !keys.has(event.key)) return;
             const path = event.composedPath();

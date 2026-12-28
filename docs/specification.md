@@ -225,7 +225,7 @@ normal                original page (v)     note beside article   note with the 
 | `i` | Send the article to the note (3.3), when no editable field is being typed in |
 | `⌘K` | Send the article to the note (3.3) wherever the keyboard is, also in the note's editor. It is the key of Article ▸ Send Article to Note |
 
-- `j`, `k`, `s` and `n` also work in the original page.
+- `j`, `k`, `s`, `n` and `b` also work in the original page. There `b` opens the article's address, as the globe button does, even after a link in the page was followed.
 - In text fields (the note editor too), during input-method composition and with modifier keys, typing and the standard actions come first.
 - Everything important can be done with the keyboard alone. Actions inside the external browser are out of scope.
 

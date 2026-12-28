@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import ReaderCore
 
-enum ReaderCommand: String {
-    case next = "j", previous = "k", toggleStar = "s", toggleNote = "n", closeOriginal = "Escape"
+enum ReaderCommand: String, CaseIterable {
+    case next = "j", previous = "k", toggleStar = "s", toggleNote = "n", openInBrowser = "b", closeOriginal = "Escape"
 }
 
 @MainActor enum ReaderKeyboardCommands {
