@@ -21,7 +21,7 @@ What the app promises the person, and the rules a change must keep. Why the prod
 
 ### 2.1 No waiting: budgets
 
-The vision promises that reading and typing never wait. These are the budgets a change must not break. A pull request that changes a budgeted path records its measurement in its description; measuring a budget does not mean it passed.
+The vision promises that reading and typing never wait. These are the budgets a change must not break. A pull request that changes a budgeted path records its measurement in its description, or says that it was not measured; measuring a budget does not mean it passed.
 
 | ID | Budget | How it is measured |
 |---|---|---|
@@ -386,7 +386,7 @@ The settings window (Unagi Reader ▸ Settings…, `⌘,`) has the panes below. 
 **Theme**
 
 - **System** (light or dark as macOS is set; never Sepia), **Light**, **Dark** and **Sepia** (a light look on a warm paper colour, over the whole window). Each choice shows a small picture of the reader in that look.
-- Body text keeps a readable contrast in every theme; the colours are in `AppPalette` and `SepiaPalette`.
+- In Sepia, body text has a contrast of at least 4.5:1 on the paper, and the secondary text of read rows and source lines stays within 10% of its contrast on white (`ReaderThemeTests`). The colours are in `AppPalette` and `SepiaPalette`.
 - The app does not claim that a look rests the eyes.
 
 **Text size**
@@ -473,9 +473,9 @@ The conditions the app must keep passing. "Where it is checked" names the place 
 | PRD-19 | Send an article to the note | **Send Article to Note** (3.3) holds; nothing else in the note changes | unit tests (`NoteClipTests`); UI tests (`NoteInsertionTests`, `SendToNoteTests`); real Mac (Japanese input, undo, VoiceOver, a long note) |
 | PRD-20 | Choose the app language | Language (3.7) holds for all seven display languages; article and note text stay unchanged | `AppLanguageTests`, `CatalogTests` (temporary preferences, native matching, compiled resources and fallback); real Mac (menus, Settings, errors, shortcuts, accessibility labels and text expansion in each language) |
 
-### 7.1 What every release keeps
+### 7.1 Conditions to ship 1.0
 
-These held for 1.0.0 (2026-10-25) and apply to every later version ([decision 0071](decisions/0071-semantic-versions-and-a-milestone-per-release.md)).
+These held for 1.0.0 (2026-10-25), and every later release keeps them ([decision 0071](decisions/0071-semantic-versions-and-a-milestone-per-release.md)).
 
 - The store schema is versioned (`VersionedSchema`, architecture 3); a model change adds a schema version and a migration stage.
 - CI runs a required check from the 1.0 release tag: a synthetic store with subscriptions, articles, read times, Stars and the note is opened by the new version and reopened, and nothing is lost. A skipped or not-run check is never a pass (architecture 5).
