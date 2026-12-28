@@ -15,4 +15,4 @@ The owner selected an orange icon with a charcoal eel in a U shape and rounded f
 
 The production image follows the square, unmasked, full-bleed background guidance in [Apple's app icon HIG](https://developer.apple.com/design/human-interface-guidelines/app-icons/). It is flattened artwork; this guidance permits flattened artwork and does not require Icon Composer.
 
-On macOS 27.0.1, Finder's Get Info preview of a freshly extracted build shows one orange icon with system-rounded corners, without the additional silver plate seen before. This is evidence for the default Finder display, not acceptance of every system appearance. Dock, macOS 26 and the Gatekeeper prompt remain unverified. See [verification](../verification/0051-app-icon.md).
+On macOS 27.0.1, Finder's Get Info preview of a freshly extracted build shows one orange icon with system-rounded corners, without the additional silver plate seen before. This is evidence for the default Finder display, not acceptance of every system appearance. Dock, macOS 26 and the Gatekeeper prompt remain unverified. See [verification](https://github.com/ojiman/unagi-reader/blob/3c3ef7b/docs/verification/0051-app-icon.md).

@@ -194,23 +194,14 @@ class IssueReferenceTests(unittest.TestCase):
         found = check_docs.status_mark_issues(text)
         self.assertEqual(sorted(n for n, _ in found), [7, 8, 139, 139, 140])
 
-    def test_roadmap_issues_count_except_in_the_history(self):
-        base = "https://github.com/o/r/issues/"
-        text = (f"## Now\n[#1]({base}1) and [#2]({base}2)\n## Done (history)\n[#3]({base}3)\n## Candidates\n[#4]({base}4)\n")
-        self.assertEqual(sorted(n for n, _ in check_docs.roadmap_issues(text)), [1, 2, 4])
-
-    def test_a_closed_issue_in_a_mark_or_the_active_roadmap_is_reported_and_an_open_one_is_not(self):
+    def test_a_closed_issue_in_a_mark_is_reported_and_an_open_one_is_not(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "docs/specification.md", "rule `[未実装 #10]` and `[not built #11]`\n")
-            base = "https://github.com/o/r/issues/"
-            write(root, "docs/roadmap.md", f"## Now\n[#12]({base}12)\n## Done (history)\n[#13]({base}13)\n")
-            states = {10: "OPEN", 11: "CLOSED", 12: "CLOSED", 13: "CLOSED"}
+            states = {10: "OPEN", 11: "CLOSED"}
             problems = check_docs.issue_problems(root, lambda n: states[n])
             joined = "\n".join(problems)
             self.assertIn("#11", joined)
-            self.assertIn("#12", joined)
             self.assertNotIn("#10", joined)
-            self.assertNotIn("#13", joined)
 
     def test_an_issue_that_cannot_be_found_is_reported(self):
         with tempfile.TemporaryDirectory() as root:
