@@ -40,7 +40,7 @@ public enum ReaderShortcuts {
         Row(group: .list, keys: ["/"], action: String(localized: "Filter the article list by keyword", bundle: ReaderLocalization.bundle), limit: whileTyping),
         Row(group: .original, keys: ["v"], action: String(localized: "Open original page in the app", bundle: ReaderLocalization.bundle), limit: whileTyping),
         Row(group: .original, keys: ["Esc"], action: String(localized: "Close original page and return to article", bundle: ReaderLocalization.bundle), limit: nil),
-        Row(group: .original, keys: ["j", "k", "s", "n"], action: String(localized: "Also available while the original page is open", bundle: ReaderLocalization.bundle), limit: nil),
+        Row(group: .original, keys: ["j", "k", "s", "n", "b"], action: String(localized: "Also available while the original page is open", bundle: ReaderLocalization.bundle), limit: nil),
         Row(group: .note, keys: ["n", "⌥⌘I"], action: String(localized: "Open or close note", bundle: ReaderLocalization.bundle), limit: String(localized: "n is unavailable while typing", bundle: ReaderLocalization.bundle)),
         Row(group: .note, keys: ["i"], action: sendToNote, limit: whileTyping),
         // The menu's key: it works wherever the keyboard is, also while typing in the note (#415).

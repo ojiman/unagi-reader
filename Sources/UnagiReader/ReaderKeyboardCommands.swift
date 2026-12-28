@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import ReaderCore
 
-enum ReaderCommand: String {
+enum ReaderCommand: String, CaseIterable {
     case next = "j", previous = "k", toggleStar = "s", toggleNote = "n", openInBrowser = "b", closeOriginal = "Escape"
 }
 

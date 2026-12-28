@@ -67,6 +67,12 @@ import Testing
             #expect(ReaderKeyboardCommands.command(for: try event("b", modifiers: modifiers)) == nil)
         }
     }
+    // Specification 3.7: the shortcut list's original page row names every letter the page passes on (#485).
+    @Test func theShortcutListNamesEveryKeyOfTheOriginalPage() {
+        let row = ReaderShortcuts.rows(in: .original).first { $0.action == "Also available while the original page is open" }
+        let passed = ReaderCommand.allCases.filter { $0 != .closeOriginal }.map(\.rawValue)
+        #expect(row?.keys == passed)
+    }
     @Test func hiddenDisplayCannotMarkRead() {
         let a = UUID(), b = UUID()
         #expect(!ReaderKeyboardCommands.acceptsDisplay(articleID: a, selectedID: b, contentID: a, originalVisible: false))
