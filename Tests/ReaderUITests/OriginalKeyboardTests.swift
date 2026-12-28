@@ -32,9 +32,12 @@ import Testing
         errorPane.keyDown(with: try event("j")); #expect(original.url == nil && reader.selectedArticleID == next)
         errorPane.keyDown(with: try event("k")); #expect(original.url == nil && reader.selectedArticleID == first)
         errorPane.keyDown(with: try event("s")); errorPane.keyDown(with: try event("n"))
+        errorPane.keyDown(with: try event("b"))                                                // the browser, as the globe button (#485)
         errorPane.keyDown(with: try event("j", modifiers: .command))
+        errorPane.keyDown(with: try event("b", modifiers: .command))
         errorPane.keyDown(with: try event("Escape"))
-        #expect(commands == [.next, .previous, .toggleStar, .toggleNote, .closeOriginal])      // `n` opens and closes the note (decision 0049)
+        // `n` opens and closes the note (decision 0049).
+        #expect(commands.map(\.rawValue) == ["j", "k", "s", "n", "b", "Escape"])
         #expect(original.url == nil && reader.selectedArticleID == first)
         #expect(reader.scrollAnchors[first] == "paragraph-7" && reader.scrollOffsets[first] == 23.5)
     }
@@ -58,8 +61,10 @@ import Testing
     @Test func nativeCommandsIgnoreModifiedInput() throws {
         #expect(ReaderKeyboardCommands.command(for: try event("j")) == .next)
         #expect(ReaderKeyboardCommands.command(for: try event("s")) == .toggleStar)
+        #expect(ReaderKeyboardCommands.command(for: try event("b"))?.rawValue == "b")
         for modifiers: NSEvent.ModifierFlags in [.command, .control, .option, .shift] {
             #expect(ReaderKeyboardCommands.command(for: try event("j", modifiers: modifiers)) == nil)
+            #expect(ReaderKeyboardCommands.command(for: try event("b", modifiers: modifiers)) == nil)
         }
     }
     @Test func hiddenDisplayCannotMarkRead() {
@@ -115,24 +120,24 @@ import Testing
         func send(_ key: String) throws {
             let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: key == "j" ? 38 : key == "k" ? 40 : 1))
+                characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: ["j": 38, "k": 40, "b": 11][key] ?? 1))
             view.keyDown(with: event)
         }
         for id in ["input", "text", "select", "edit"] {
             _ = try await script("document.getElementById('\(id)').focus();'done'", in: view)
-            try send("j"); try await Task.sleep(for: .milliseconds(60))
+            try send("j"); try send("b"); try await Task.sleep(for: .milliseconds(60))
             #expect(receiver.commands.isEmpty)
         }
-        #expect(try await script("document.getElementById('input').value", in: view) == "j")
+        #expect(try await script("document.getElementById('input').value", in: view) == "jb")
         _ = try await script("document.getElementById('frame').contentDocument.getElementById('child').focus();'done'", in: view)
         try send("s"); try await Task.sleep(for: .milliseconds(60))
         #expect(receiver.commands.isEmpty)
         _ = try await script("document.body.focus();'done'", in: view)
-        for (index, key) in ["j", "k", "s"].enumerated() {
+        for (index, key) in ["j", "k", "s", "b"].enumerated() {
             try send(key)
             for _ in 0..<150 where receiver.commands.count <= index { try await Task.sleep(for: .milliseconds(20)) }   // the message comes from the page; a loaded machine is slow
         }
-        #expect(receiver.commands == [.next, .previous, .toggleStar])
+        #expect(receiver.commands.map(\.rawValue) == ["j", "k", "s", "b"])
     }
     func script(_ code: String, in view: WKWebView) async throws -> String {
         try await withCheckedThrowingContinuation { continuation in

@@ -611,6 +611,7 @@ struct ReaderView: View {
             perform { try store.setStar(articleID: article.id, isStarred: article.starredAt == nil, at: .now) }
         case .closeOriginal: closeOriginal()
         case .toggleNote: toggleNote()
+        case .openInBrowser: openExternal()
         }
     }
 
